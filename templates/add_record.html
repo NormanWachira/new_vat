@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <h2 style="text-align: center; margin-bottom: 20px;">Add VAT Transaction</h2>
+    
+    <form method="POST">
+        <label>Transaction Type</label>
+        <select name="type" id="typeSelect" required>
+            <option value="sale">Sale (Output VAT - Tax you charged)</option>
+            <option value="purchase">Purchase (Input VAT - Tax you paid)</option>
+        </select>
+
+        <label id="pinLabel">Customer PIN</label>
+        <input type="text" name="pin" placeholder="e.g., P051234567Z" maxlength="11">
+
+        <label>Invoice Number</label>
+        <input type="text" name="invoice_no" placeholder="e.g., INV-100-2026">
+
+        <label>Item / Service Description</label>
+        <input type="text" name="item_name" placeholder="Brief description of goods" required>
+
+        <label>Amount (Exclusive of VAT)</label>
+        <input type="number" step="0.01" name="amount" id="amountInput" placeholder="0.00" required>
+
+        <div id="vatPreview" style="background: #f9f9f9; padding: 10px; border-radius: 5px; margin-bottom: 20px; font-size: 0.9rem; border: 1px dashed #ccc;">
+            Calculated VAT (16%): <strong>KES 0.00</strong>
+        </div>
+
+        <button type="submit">Save to Ledger</button>
+    </form>
+</div>
+
+<script>
+    const typeSelect = document.getElementById('typeSelect');
+    const pinLabel = document.getElementById('pinLabel');
+    const amountInput = document.getElementById('amountInput');
+    const vatPreview = document.getElementById('vatPreview');
+
+    // Switch between Customer PIN and Supplier PIN labels
+    typeSelect.addEventListener('change', function() {
+        if (this.value === 'purchase') {
+            pinLabel.innerText = 'Supplier PIN (Required for Deduction)';
+        } else {
+            pinLabel.innerText = 'Customer PIN';
+        }
+    });
+
+    // Calculate 16% VAT on the fly as user types
+    amountInput.addEventListener('input', function() {
+        const val = parseFloat(this.value);
+        if (!isNaN(val)) {
+            const vat = val * 0.16;
+            vatPreview.innerHTML = `Calculated VAT (16%): <strong>KES ${vat.toLocaleString(undefined, {minimumFractionDigits: 2})}</strong>`;
+        } else {
+            vatPreview.innerHTML = `Calculated VAT (16%): <strong>KES 0.00</strong>`;
+        }
+    });
+</script>
+{% endblock %}

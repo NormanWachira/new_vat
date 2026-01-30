@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <h2 style="text-align: center;">Business Profile</h2>
+    <p style="text-align: center; color: #7f8c8d;">These details will appear on your KRA VAT3 PDF reports.</p>
+    
+    <form method="POST">
+        <div>
+            <label>Registered Business Name</label>
+            <input type="text" name="business_name" value="{{ current_user.business_name or '' }}" placeholder="e.g. Norman Tech Solutions Ltd">
+        </div>
+
+        <div>
+            <label>Business KRA PIN</label>
+            <input type="text" name="kra_pin" value="{{ current_user.kra_pin or '' }}" placeholder="e.g. P051234567Z">
+        </div>
+
+        <button type="submit">Update Profile</button>
+    </form>
+</div>
+{% endblock %}

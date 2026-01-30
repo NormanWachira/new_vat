@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>KRA Compliant VAT Ledger</h2>
+
+<div style="margin-bottom: 20px;">
+    <a href="{{ url_for('export_pdf') }}"><button style="width: auto; background-color: #e74c3c;">Download PDF</button></a>
+    <a href="{{ url_for('export_excel') }}"><button style="width: auto; background-color: #27ae60;">Download Excel</button></a>
+</div>
+
+<h3>Sales (Output VAT)</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Customer PIN</th>
+            <th>Description</th>
+            <th>Net Amount</th>
+            <th>VAT (16%)</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for sale in sales %}
+        <tr>
+            <td>{{ sale.date.strftime('%d-%m-%Y') }}</td>
+            <td>{{ sale.customer_pin or 'N/A' }}</td>
+            <td>{{ sale.item_name }}</td>
+            <td>{{ "{:,.2f}".format(sale.amount_before_vat) }}</td>
+            <td>{{ "{:,.2f}".format(sale.vat_amount) }}</td>
+            <td>
+                <a href="{{ url_for('delete_sale', id=sale.id) }}" class="btn-delete" onclick="return confirm('Delete this sale?')">Delete</a>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" style="text-align:center;">No sales found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<br><br>
+
+<h3>Purchases (Input VAT)</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Supplier PIN</th>
+            <th>Inv #</th>
+            <th>Description</th>
+            <th>Net Amount</th>
+            <th>VAT (16%)</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in purchases %}
+        <tr>
+            <td>{{ p.date.strftime('%d-%m-%Y') }}</td>
+            <td>{{ p.supplier_pin or 'N/A' }}</td>
+            <td>{{ p.invoice_number or 'N/A' }}</td>
+            <td>{{ p.item_name }}</td>
+            <td>{{ "{:,.2f}".format(p.amount_before_vat) }}</td>
+            <td>{{ "{:,.2f}".format(p.vat_amount) }}</td>
+            <td>
+                <a href="{{ url_for('delete_purchase', id=p.id) }}" class="btn-delete" onclick="return confirm('Delete this purchase?')">Delete</a>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" style="text-align:center;">No purchases found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
